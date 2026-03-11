@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI模型部署系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- 头部 -->
+        <header class="mb-12 text-center">
+            <h1 class="text-4xl font-bold text-indigo-800 mb-4">AI模型部署系统</h1>
+            <p class="text-lg text-gray-600">一站式机器学习模型部署与管理平台</p>
+        </header>
+
+        <!-- 主要功能区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            <!-- 模型上传区域 -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-cloud-upload-alt text-indigo-600 mr-2"></i>
+                    部署新模型
+                </h2>
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center mb-4 transition-colors hover:border-indigo-400"
+                     id="dropZone">
+                    <i class="fas fa-file-upload text-4xl text-gray-400 mb-3"></i>
+                    <p class="text-gray-600 mb-2">拖拽模型文件到此处或点击上传</p>
+                    <p class="text-sm text-gray-500">支持 .pkl, .joblib 格式</p>
+                    <input type="file" id="modelFile" class="hidden" accept=".pkl,.joblib">
+                    <button id="uploadBtn"
+                            class="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                        选择模型文件
+                    </button>
+                </div>
+                <div id="uploadStatus" class="hidden p-4 rounded-lg"></div>
+            </div>
+
+            <!-- 模型列表区域 -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-list text-indigo-600 mr-2"></i>
+                    已部署模型
+                </h2>
+                <div class="mb-4 flex justify-between items-center">
+                    <button id="refreshModels"
+                            class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition duration-300">
+                        <i class="fas fa-sync mr-2"></i>刷新列表
+                    </button>
+                    <div class="relative">
+                        <input type="text" id="searchModels" placeholder="搜索模型..."
+                               class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+                <div id="modelsList" class="space-y-3 max-h-96 overflow-y-auto">
+                    <!-- 模型列表将通过JavaScript动态加载 -->
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模型详情与预测区域 -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-brain text-indigo-600 mr-2"></i>
+                模型详情与预测
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3">模型信息</h3>
+                    <div id="modelInfo" class="bg-gray-50 rounded-lg p-4 min-h-40">
+                        <p class="text-gray-500 text-center py-8">请选择一个模型查看详细信息</p>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3">模型预测</h3>
+                    <div id="predictionArea" class="bg-gray-50 rounded-lg p-4 min-h-40">
+                        <p class="text-gray-500 text-center py-8">请选择一个模型进行预测</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 系统统计 -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-chart-bar text-indigo-600 mr-2">
+                系统统计
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-6 text-white">
+                    <div class="text-3xl font-bold mb-2" id="totalModels">0</div>
+                    <div class="text-lg">已部署模型</div>
+                </div>
+                <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white">
+                    <div class="text-3xl font-bold mb-2" id="totalPredictions">0</div>
+                    <div class="text-lg">总预测次数</div>
+                </div>
+                <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-6 text-white">
+                    <div class="text-3xl font-bold mb-2" id="activeModels">0</div>
+                    <div class="text-lg">活跃模型</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg p-6 w-11/12 max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800" id="modalTitle">模态框标题</h3>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
